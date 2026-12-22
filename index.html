@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'self'; form-action 'none'">
   <title>Junk Flight — Carpet Studios</title>
   <meta name="description" content="Junk Flight, the first game from Carpet Studios: push a piece of junk off a cliff and fly it as far as you can. A 3D launch-and-upgrade game for iPhone, now in TestFlight beta.">
   <meta name="theme-color" content="#0f172a">
@@ -12,6 +12,7 @@
   <link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/fan.js" defer></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Carpet Studios">
   <meta property="og:url" content="https://carpetstudios.github.io/">
@@ -155,16 +156,11 @@
       </div>
     </section>
 
-    <section class="facts-band" aria-label="Highlights">
+    <div class="facts-band">
       <div class="stars" aria-hidden="true"></div>
       <div class="moon" aria-hidden="true"></div>
-      <ul class="facts">
-        <li>Four worlds</li>
-        <li>Upgrades you can see</li>
-        <li>Plays offline</li>
-        <li>No account needed</li>
-      </ul>
-    </section>
+      <p class="facts">Plays offline. No account needed.</p>
+    </div>
   </main>
 
   <footer class="site-footer">

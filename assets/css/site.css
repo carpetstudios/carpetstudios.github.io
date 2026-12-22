@@ -7,10 +7,8 @@
 :root {
   /* Studio shell: header and footer only */
   --studio-bg: #0f172a;       /* slate 900, the background the logos are drawn for */
-  --studio-deep: #020617;     /* slate 950 */
   --studio-text: #e2e8f0;     /* slate 200 */
   --studio-soft: #94a3b8;     /* slate 400 */
-  --studio-blue: #2563eb;     /* blue 600, the logo's "C" */
   --studio-link: #60a5fa;     /* blue 400, readable on slate */
   --studio-line: rgb(148 163 184 / 0.18);
 
@@ -82,7 +80,6 @@ a:hover {
 :focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 .wrap {
@@ -164,13 +161,17 @@ a:hover {
   list-style: none;
 }
 
-.site-nav a {
+.site-nav a,
+.footer-links a {
   color: var(--studio-text);
   font-weight: 600;
   text-decoration: none;
+  border-radius: 4px;
+  transition: color 0.15s ease;
 }
 
 .site-nav a:hover,
+.footer-links a:hover,
 .site-nav a[aria-current="page"] {
   color: var(--studio-link);
   text-decoration: underline;
@@ -178,9 +179,8 @@ a:hover {
 
 .site-footer {
   margin-top: auto; /* short pages: the footer sits at the bottom */
-  padding-block: 2rem 2.5rem;
-  background: var(--studio-deep);
-  border-top: 4px solid var(--studio-blue);
+  padding-block: 2.25rem 2.5rem;
+  background: var(--studio-bg);
   font-size: 0.95rem;
 }
 
@@ -190,7 +190,7 @@ a:hover {
 }
 
 .site-footer .site-logo img {
-  height: 6.5rem;
+  height: 5.5rem;
 }
 
 .footer-links {
@@ -203,8 +203,6 @@ a:hover {
 }
 
 .footer-links a {
-  color: var(--studio-link);
-  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -232,7 +230,7 @@ a:hover {
     inset 0 2px 0 rgb(255 255 255 / 0.3),
     0 5px 0 var(--ocean-lip),
     0 9px 16px rgb(22 53 106 / 0.18);
-  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  transition: transform 0.3s cubic-bezier(0.3, 1.9, 0.5, 1), box-shadow 0.2s ease; /* springs back */
 }
 
 .btn:hover {
@@ -245,6 +243,7 @@ a:hover {
 
 .btn:active {
   transform: translateY(4px);
+  transition-duration: 0.06s; /* goes down at once */
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.3),
     0 1px 0 var(--ocean-lip),
@@ -375,7 +374,6 @@ a:hover {
   font: 900 clamp(2rem, 9vw, 3.6rem)/1.02 var(--font-round);
   color: var(--navy);
   text-wrap: balance;
-  text-shadow: 0 2px 0 rgb(255 255 255 / 0.5);
 }
 
 .pitch {
@@ -387,7 +385,7 @@ a:hover {
 }
 
 .hero .btn {
-  width: min(100%, 22rem);
+  width: min(100%, 24rem);
   margin-top: 1.1rem;
 }
 
@@ -402,6 +400,8 @@ a:hover {
   margin-top: 1.4rem;
   container-type: size;
   isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .hero-phones::before { /* the still sun, rising behind the phones */
@@ -427,43 +427,96 @@ a:hover {
   align-items: center;
   width: var(--w);
   margin: 0;
+  animation: fan-open 0.7s cubic-bezier(0.3, 1.45, 0.5, 1) backwards;
 }
 
 /* The label sits on the top edge, where each phone of the fan shows. */
 .hero-phone .pill {
   position: relative;
   z-index: 1;
-  margin-bottom: -0.7rem;
+  margin-bottom: -0.6rem;
 }
 
+/* The garage's own sign hangs where the island would be. */
+.hero-phone-upgrade .phone::after {
+  display: none;
+}
+
+/* The hand at rest. assets/js/fan.js moves the phones from these same poses,
+   so keep its first numbers in step with them. */
 .hero-phone-crash {
-  z-index: 2;
-  translate: -50% -50%;
-  rotate: -2deg;
-}
-
-.hero-phone-fly,
-.hero-phone-upgrade {
-  width: calc(var(--w) * 0.86);
+  z-index: 3;
+  transform: translate(-50%, -50%) rotate(-2deg);
 }
 
 .hero-phone-fly {
-  translate: calc(-50% - var(--w) * 0.56) -43%;
-  rotate: -10deg;
+  transform: translate(calc(-50% - var(--w) * 0.56), calc(-50% + var(--w) * 0.13)) rotate(-10deg) scale(0.86);
 }
 
 .hero-phone-upgrade {
-  translate: calc(-50% + var(--w) * 0.56) -43%;
-  rotate: 9deg;
+  transform: translate(calc(-50% + var(--w) * 0.56), calc(-50% + var(--w) * 0.13)) rotate(9deg) scale(0.86);
 }
 
-/* Side labels lean outward, clear of the middle phone. */
+/* Side labels keep their size and lean outward, clear of the middle phone. */
 .hero-phone-fly .pill {
-  translate: -18% 0;
+  transform: translateX(-28%) scale(1.163);
 }
 
 .hero-phone-upgrade .pill {
-  translate: 18% 0;
+  transform: translateX(18%) scale(1.163);
+}
+
+/* With the script running, the hand can be turned. */
+.is-live {
+  touch-action: pan-y pinch-zoom;
+}
+
+.is-live .hero-phone {
+  cursor: pointer;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.is-live .pill {
+  will-change: transform, opacity;
+}
+
+.is-live .phone {
+  transition: transform 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+
+.is-live .hero-phone:active .phone {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+
+@media (hover: hover) {
+  .is-live .hero-phone:hover .phone {
+    transform: translateY(-0.3rem);
+  }
+
+  .is-live .hero-phone:hover:active .phone {
+    transform: scale(0.98);
+  }
+}
+
+.pill button {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
+}
+
+.pill button:focus-visible {
+  outline: 0;
+}
+
+.pill:has(button:focus-visible) {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
 }
 
 /* Front page: four worlds -------------------------------------------- */
@@ -498,8 +551,8 @@ a:hover {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: var(--card);
-  border: 3px solid var(--edge, rgb(255 255 255 / 0.5));
+  background: var(--card) border-box; /* under the border too, or it repeats there */
+  border: 3px solid rgb(255 255 255 / var(--edge, 0.45));
   border-radius: 1.6rem;
   box-shadow: 0 4px 0 rgb(13 20 40 / 0.14);
 }
@@ -547,22 +600,15 @@ a:hover {
 /* Rooftop Run: a lavender dusk */
 .world-rooftop {
   --ink: #fff;
+  --edge: 0.25;
   --card: linear-gradient(180deg, #7e6ed0 0%, #5a4aa6 50%, #2c285a 100%);
 }
 
-.world-rooftop p,
-.world-castle p {
-  text-shadow: 0 2px 0 rgb(20 22 48 / 0.55);
-}
-
-/* Kaboom Castle: a stormy night lit by torches */
+/* Kaboom Castle: a stormy night */
 .world-castle {
   --ink: #f8e8c6;
-  --edge: rgb(255 214 150 / 0.4);
-  --card:
-    radial-gradient(10rem 10rem at 6% 42%, rgb(255 160 60 / 0.3), transparent 70%),
-    radial-gradient(10rem 10rem at 94% 70%, rgb(255 160 60 / 0.24), transparent 70%),
-    linear-gradient(180deg, #1b1f3d 0%, #262a52 60%, #33284a 100%);
+  --edge: 0.2;
+  --card: linear-gradient(180deg, #232850 0%, #2b2f5c 60%, #3a2f57 100%);
 }
 
 /* Front page: facts, under the night sky ----------------------------- */
@@ -570,28 +616,14 @@ a:hover {
 .facts-band {
   position: relative;
   padding: 7rem var(--gutter) 3rem;
-  overflow: clip; /* the rising moon comes up from behind the footer */
+  clip-path: inset(-10rem 0 0); /* the moon rises from behind the footer */
 }
 
 .facts {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  max-width: 46rem;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li {
-  padding: 0.3rem 0.85rem 0.35rem;
-  background: var(--cream);
-  border: 2px solid var(--cream-edge);
-  border-radius: 1rem;
-  box-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
-  font: 700 0.9rem/1.35 var(--font-round);
+  margin: 0;
+  color: var(--cream);
+  font: 800 1.1rem/1.35 var(--font-round);
   text-align: center;
 }
 
@@ -632,6 +664,13 @@ a:hover {
     radial-gradient(circle at 36% 90%, #fff 0 1px, transparent 1.5px),
     radial-gradient(circle at 84% 88%, #fff 0 1px, transparent 1.5px);
   opacity: 0.85;
+}
+
+/* The narrowest phones: slimmer labels, so "Upgrade" fits at the edge. */
+@media (max-width: 23rem) {
+  .pill {
+    padding-inline: 0.5rem;
+  }
 }
 
 /* Wider screens ------------------------------------------------------ */
@@ -724,8 +763,8 @@ a:hover {
     width: 4.5rem;
   }
 
-  .facts li {
-    font-size: 1rem;
+  .facts {
+    font-size: 1.3rem;
   }
 }
 
@@ -878,8 +917,8 @@ a:hover {
       bottom: 1rem;
     }
 
-    .cloud-1 { top: 15vh; left: -1.5rem; --drift: 2rem; }
-    .cloud-2 { top: 33vh; right: -2rem; scale: 0.8; --drift: -1.5rem; }
+    .cloud-1 { top: 23.5rem; left: -1.5rem; --drift: 2rem; }
+    .cloud-2 { top: 5rem; right: -2.75rem; scale: 0.8; --drift: -1.5rem; }
     .cloud-3 { top: 66vh; left: 8vw; scale: 0.65; --drift: 1rem; }
 
     .cloud-storm {
@@ -906,11 +945,15 @@ a:hover {
       .sky .stars { animation-range: 66% 86%; }
       .cloud-storm { animation-range: 62% 82%; }
 
-      .cloud-1 { top: 12vh; left: 4vw; }
+      .cloud-1 { top: 15vh; left: max(-6rem, 50vw - 41.5rem); } /* beside the text, never on it */
       .cloud-2 { top: 20vh; right: 30vw; }
       .cloud-3 { top: 70vh; left: 40vw; }
     }
   }
+}
+
+@keyframes fan-open { /* on load the hand opens, once */
+  from { transform: translate(-50%, -48%) rotate(-2deg) scale(0.9); }
 }
 
 @keyframes fade-in {
@@ -972,9 +1015,7 @@ a:hover {
 
 .page-eyebrow {
   margin: 0 0 0.4rem;
-  font: 800 0.85rem/1.4 var(--font-round);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 800 1rem/1.4 var(--font-round);
   color: var(--ocean-lip);
 }
 
@@ -998,6 +1039,10 @@ a:hover {
   margin: 0 0 1rem;
 }
 
+.page ul {
+  padding-left: 1.25rem;
+}
+
 .page li + li {
   margin-top: 0.35rem;
 }
@@ -1005,6 +1050,7 @@ a:hover {
 .lede {
   font-size: 1.2rem;
   color: var(--navy-soft);
+  text-wrap: pretty;
 }
 
 .updated {
@@ -1012,16 +1058,8 @@ a:hover {
   font-size: 0.95rem;
 }
 
-.contact-card {
-  margin: 1.75rem 0 0.5rem;
-  padding: 1.4rem;
-  background: #fff;
-  border: 2px solid #cfe2fb;
-  border-radius: 1.2rem;
-}
-
-.contact-card p:last-child {
-  margin-bottom: 0;
+.page p:has(> .btn) {
+  margin-block: 1.5rem;
 }
 
 /* Wider screens: the same page, wider -------------------------------- */
@@ -1047,12 +1085,15 @@ a:hover {
 
   .site-footer .wrap {
     grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: 3rem;
+    gap: 0.35rem 3rem;
   }
 
   .site-footer .site-logo {
     grid-row: span 2;
+  }
+
+  .footer-links {
+    align-self: end;
   }
 
   .site-footer .copyright {
@@ -1060,9 +1101,29 @@ a:hover {
   }
 }
 
+/* Pages fade into each other instead of flashing. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.18s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .btn {
+  .btn,
+  .is-live .phone {
     transition: none;
+  }
+
+  .hero-phone {
+    animation: none;
+  }
+
+  .is-live .hero-phone .phone {
+    transform: none !important;
   }
 
   .btn:hover,
