@@ -27,9 +27,9 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000/>. Use a local server rather than opening the files directly: the folder links (`privacy/`, `support/`) and the Content Security Policy expect to run over HTTP.
 
-## Contact and beta links
+## Contact links
 
-The contact email (`carpetstudioshq@gmail.com`) and the TestFlight link (`https://testflight.apple.com/join/bAjfNBZ2`) appear on several pages. To change one, replace it everywhere:
+The contact email (`carpetstudioshq@gmail.com`) appears on several pages. To change it, replace it everywhere:
 
 ```sh
 grep -rln 'carpetstudioshq@gmail.com' --include='*.html' .
